@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,12 +64,48 @@ fun LibraryScreen(vm: LibraryViewModel) {
                 "Finished downloads appear here and play fully offline.",
                 Modifier.padding(top = 60.dp),
             )
-            return@Column
+        } else {
+            LibraryContent(
+                videos = filtered,
+                query = query,
+                onQueryChange = { query = it },
+                onPlay = { v -> context.startActivity(PlayerActivity.intent(context, v.id)) },
+                onShare = vm::share,
+                onSave = { vm.saveToGallery(it) },
+                onDelete = { toDelete = it },
+            )
         }
+    }
 
+    toDelete?.let { v ->
+        AlertDialog(
+            onDismissRequest = { toDelete = null },
+            title = { Text("Delete download?") },
+            text = { Text("\"${v.title}\" will be removed from this device.") },
+            confirmButton = {
+                TextButton(onClick = { vm.delete(v); toDelete = null }) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun LibraryContent(
+    videos: List<VideoEntity>,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onPlay: (VideoEntity) -> Unit,
+    onShare: (VideoEntity) -> Unit,
+    onSave: (VideoEntity) -> Unit,
+    onDelete: (VideoEntity) -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
         TextField(
             value = query,
-            onValueChange = { query = it },
+            onValueChange = onQueryChange,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             placeholder = { Text("Search your library") },
             leadingIcon = { Icon(Icons.Rounded.Search, null) },
@@ -88,30 +125,16 @@ fun LibraryScreen(vm: LibraryViewModel) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            items(filtered, key = { it.id }) { v ->
+            items(videos, key = { it.id }) { v ->
                 VideoCard(
                     v,
-                    onPlay = { context.startActivity(PlayerActivity.intent(context, v.id)) },
-                    onShare = { vm.share(v) },
-                    onSave = { vm.saveToGallery(v) },
-                    onDelete = { toDelete = v },
+                    onPlay = { onPlay(v) },
+                    onShare = { onShare(v) },
+                    onSave = { onSave(v) },
+                    onDelete = { onDelete(v) },
                 )
             }
         }
-    }
-
-    toDelete?.let { v ->
-        AlertDialog(
-            onDismissRequest = { toDelete = null },
-            title = { Text("Delete download?") },
-            text = { Text("\"${v.title}\" will be removed from this device.") },
-            confirmButton = {
-                TextButton(onClick = { vm.delete(v); toDelete = null }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Cancel") } },
-        )
     }
 }
 
