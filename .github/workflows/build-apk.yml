@@ -5,16 +5,15 @@ on:
     branches: [ main, master ]
     tags: [ 'v*' ]
   pull_request:
-  workflow_dispatch:   # "Run workflow" button in the Actions tab
+  workflow_dispatch:
 
 permissions:
-  contents: write      # needed to attach APKs to a GitHub Release on tags
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -25,8 +24,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # Runner already has the Android SDK preinstalled; just accept licenses.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Set up Gradle (with cache)
         uses: gradle/actions/setup-gradle@v4
@@ -44,10 +44,8 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      # Push a tag like v1.0.0 to also publish the APKs as a GitHub Release
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: app/build/outputs/apk/debug/*.apk
-
