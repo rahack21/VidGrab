@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FF0E0E12</color>
+    <color name="brand">#FF7C5CFF</color>
+    <string name="app_name">VidGrab</string>
+
+    <style name="Theme.VidGrab" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorAccent">@color/brand</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.VidGrab.Player" parent="Theme.VidGrab">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
